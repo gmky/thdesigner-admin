@@ -65,22 +65,22 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
       label: 'profile',
       icon: <UserOutlined />,
     },
-    {
-      key: 'user-settings-link',
-      label: 'settings',
-      icon: <SettingOutlined />,
-    },
-    {
-      key: 'user-help-link',
-      label: 'help center',
-      icon: <QuestionOutlined />,
-    },
-    {
-      type: 'divider',
-    },
+    // {
+    //   key: 'user-settings-link',
+    //   label: 'settings',
+    //   icon: <SettingOutlined />,
+    // },
+    // {
+    //   key: 'user-help-link',
+    //   label: 'help center',
+    //   icon: <QuestionOutlined />,
+    // },
+    // {
+    //   type: 'divider',
+    // },
     {
       key: 'user-logout-link',
-      label: 'logout',
+      label: 'Đăng xuất',
       icon: <LogoutOutlined />,
       danger: true,
       onClick: () => {
@@ -174,17 +174,17 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
                   }}
                 />
               </Tooltip>
-              <Input.Search
+              {/* <Input.Search
                 placeholder="search"
                 style={{
                   width: isMobile ? '100%' : '400px',
                   marginLeft: isMobile ? 0 : '.5rem',
                 }}
                 size="middle"
-              />
+              /> */}
             </Flex>
             <Flex align="center" gap="small">
-              <Tooltip title="Apps">
+              {/* <Tooltip title="Apps">
                 <Button icon={<AppstoreOutlined />} type="text" size="large" />
               </Tooltip>
               <Tooltip title="Messages">
@@ -198,7 +198,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
                   checked={mytheme === 'light' ? true : false}
                   onClick={() => dispatch(toggleTheme())}
                 />
-              </Tooltip>
+              </Tooltip> */}
               <Dropdown menu={{ items }} trigger={['click']}>
                 <Flex>
                   <img
