@@ -58,7 +58,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   const nodeRef = useRef(null);
   const floatBtnRef = useRef(null);
   const dispatch = useDispatch();
-  const { mytheme } = useSelector((state: RootState) => state.theme);
+  const { mytheme } = useSelector((state: any) => state.theme);
   const items: MenuProps['items'] = [
     {
       key: 'user-profile-link',

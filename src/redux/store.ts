@@ -3,7 +3,7 @@ import themeReducer from './theme/themeSlice';
 import { persistReducer, persistStore, PersistConfig } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
-const rootReducer = combineReducers({
+const rootReducer: any = combineReducers({
   theme: themeReducer,
 });
 
