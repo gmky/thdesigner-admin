@@ -1,42 +1,113 @@
-import { HomeOutlined, PieChartOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
-import { PageHeader } from "../../../components";
-import { DASHBOARD_ITEMS } from "../../../constants";
+import { Button, Divider, Flex, Modal, Space, Table } from 'antd';
+import { useState } from 'react';
 
 export default function ProductsPage() {
+
+  const [openCreateModal, setOpenCreateModal] = useState(false);
+  const [openUpdateModal, setOpenUpdateModal] = useState(false);
+
+  
+  
+  function handleOkCreate(): void {
+    setOpenCreateModal(false);
+  }
+
+  function handleCancelCreate(): void {
+    setOpenCreateModal(false);
+  }
+
+
+  function handleOkUpdate(): void {
+    setOpenUpdateModal(false);
+  }
+
+  function handleCancelUpdate(): void {
+    setOpenUpdateModal(false);
+  }
+
+
+  const dataSource = [
+    {
+      key: '1',
+      name: 'Mike',
+      age: 32,
+      address: '10 Downing Street',
+    },
+    {
+      key: '2',
+      name: 'John',
+      age: 42,
+      address: '10 Downing Street',
+    },
+  ];
+  
+  const columns = [
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: 'Age',
+      dataIndex: 'age',
+      key: 'age',
+    },
+    {
+      title: 'Address',
+      dataIndex: 'address',
+      key: 'address',
+    },
+  ];
+
   return (
     <div>
-        <PageHeader
-        title="projects dashboard"
-        breadcrumbs={[
-          {
-            title: (
-              <>
-                <HomeOutlined />
-                <span>home</span>
-              </>
-            ),
-            path: '/',
-          },
-          {
-            title: (
-              <>
-                <PieChartOutlined />
-                <span>dashboards</span>
-              </>
-            ),
-            menu: {
-              items: DASHBOARD_ITEMS.map((d) => ({
-                key: d.title,
-                title: <Link to={d.path}>{d.title}</Link>,
-              })),
-            },
-          },
-          {
-            title: 'projects',
-          },
-        ]}
-      />
-      ProductsPage</div>
-  )
+
+      {/* modal create */}
+      <Modal
+        open={openCreateModal}
+        title="Thêm mới sản phẩm"
+        onOk={handleOkCreate}
+        onCancel={handleCancelCreate}
+        okText="Đồng ý"
+        cancelText="Huỷ"
+      >
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+      </Modal>
+
+
+      {/*modal update  */}
+
+      {/* modal create */}
+      <Modal
+        open={openUpdateModal}
+        title="Cập nhật sản phẩm"
+        onOk={handleOkUpdate}
+        onCancel={handleCancelUpdate}
+        okText="Đồng ý"
+        cancelText="Huỷ"
+      >
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+      </Modal>
+
+
+      <Flex align="flex-end">
+        <Button onClick={() => setOpenCreateModal(true)}>Thêm mới</Button>
+        <Button onClick={() => setOpenUpdateModal(true)}>Cập nhật</Button>
+      </Flex>
+
+      <Divider />
+
+      {/* show all product */}
+
+      <Table dataSource={dataSource} columns={columns} />
+    </div>
+  );
 }
