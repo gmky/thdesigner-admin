@@ -1,32 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ConfigProvider, Layout, Menu, MenuProps, SiderProps } from 'antd';
-import {
-  AppstoreAddOutlined,
-  BranchesOutlined,
-  BugOutlined,
-  GithubOutlined,
-  IdcardOutlined,
-  InfoCircleOutlined,
-  PieChartOutlined,
-  ProductOutlined,
-  SecurityScanOutlined,
-  SnippetsOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { ProductOutlined, UserOutlined } from '@ant-design/icons';
 import { Logo } from '../../components';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  PATH_ABOUT,
-  PATH_AUTH,
-  PATH_CORPORATE,
-  PATH_DASHBOARD,
-  PATH_DOCS,
-  PATH_ERROR,
-  PATH_GITHUB,
-  PATH_LANDING,
-  PATH_SITEMAP,
-  PATH_USER_PROFILE,
-} from '../../constants';
+import { PATH_LANDING } from '../../constants';
 import { COLOR } from '../../App.tsx';
 
 const { Sider } = Layout;
@@ -56,12 +33,7 @@ const items: MenuProps['items'] = [
     'products',
     <ProductOutlined />
   ),
-  getItem(
-    <Link to={'/authors'}>Tác giả</Link>,
-    'authors',
-    <UserOutlined />
-  ),
-
+  getItem(<Link to={'/authors'}>Tác giả</Link>, 'authors', <UserOutlined />),
 
   // end custom
   // dashboard
@@ -95,7 +67,7 @@ const items: MenuProps['items'] = [
   //     null
   //   ),
   // ]),
-  
+
   // // about
   // getItem(
   //   <Link to={PATH_ABOUT.root}>About</Link>,
@@ -219,7 +191,7 @@ const items: MenuProps['items'] = [
   //   'components',
   //   <AppstoreAddOutlined />
   // ),
-  
+
   // document
   // getItem(
   //   <Link to={PATH_DOCS.help} target="_blank">

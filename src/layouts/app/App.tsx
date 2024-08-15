@@ -3,27 +3,19 @@ import {
   Dropdown,
   Flex,
   FloatButton,
-  Input,
   Layout,
   MenuProps,
   message,
   theme,
   Tooltip,
-  Switch,
 } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  AppstoreOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  MessageOutlined,
-  QuestionOutlined,
-  SettingOutlined,
   UserOutlined,
-  MoonOutlined,
-  SunOutlined,
 } from '@ant-design/icons';
 import {
   CSSTransition,
@@ -36,8 +28,6 @@ import HeaderNav from './HeaderNav.tsx';
 import FooterNav from './FooterNav.tsx';
 import { NProgress } from '../../components';
 import { PATH_LANDING } from '../../constants';
-import { useSelector, useDispatch } from 'react-redux';
-import { toggleTheme } from '../../redux/theme/themeSlice.ts';
 
 const { Content } = Layout;
 
@@ -57,8 +47,6 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   const navigate = useNavigate();
   const nodeRef = useRef(null);
   const floatBtnRef = useRef(null);
-  const dispatch = useDispatch();
-  const { mytheme } = useSelector((state: any) => state.theme);
   const items: MenuProps['items'] = [
     {
       key: 'user-profile-link',

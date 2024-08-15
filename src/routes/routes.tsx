@@ -40,7 +40,6 @@ import {
 import {
   CorporateLayout,
   DashboardLayout,
-  GuestLayout,
   UserAccountLayout,
 } from '../layouts';
 import React, { ReactNode, useEffect } from 'react';
