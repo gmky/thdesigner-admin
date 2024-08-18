@@ -28,8 +28,6 @@ export default function ProductsPage() {
     new ApiClient().product.getProducts().then((res) => {
       console.log({ res });
     });
-
-    new ApiClient().default.postImageSet()
   };
 
   useEffect(() => {
