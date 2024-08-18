@@ -7,12 +7,14 @@ import type { OpenAPIConfig } from './core/OpenAPI';
 import { AxiosHttpRequest } from './core/AxiosHttpRequest';
 import { AuthenticationService } from './services/AuthenticationService';
 import { DefaultService } from './services/DefaultService';
+import { ImageSetService } from './services/ImageSetService';
 import { ProductService } from './services/ProductService';
 import { UserService } from './services/UserService';
 type HttpRequestConstructor = new (config: OpenAPIConfig) => BaseHttpRequest;
 export class ApiClient {
     public readonly authentication: AuthenticationService;
     public readonly default: DefaultService;
+    public readonly imageSet: ImageSetService;
     public readonly product: ProductService;
     public readonly user: UserService;
     public readonly request: BaseHttpRequest;
@@ -30,6 +32,7 @@ export class ApiClient {
         });
         this.authentication = new AuthenticationService(this.request);
         this.default = new DefaultService(this.request);
+        this.imageSet = new ImageSetService(this.request);
         this.product = new ProductService(this.request);
         this.user = new UserService(this.request);
     }

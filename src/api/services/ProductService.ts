@@ -62,4 +62,22 @@ export class ProductService {
             },
         });
     }
+    /**
+     * Delete product by ID
+     * Require ADMIN role
+     * @param id
+     * @returns any Product deleted
+     * @throws ApiError
+     */
+    public deleteProducts(
+        id: number,
+    ): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'DELETE',
+            url: '/products/{id}',
+            path: {
+                'id': id,
+            },
+        });
+    }
 }

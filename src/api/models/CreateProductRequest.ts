@@ -10,5 +10,6 @@ export type CreateProductRequest = {
     banner: Blob;
     thumbnail: Blob;
     featured_images?: Array<Blob>;
+    image_set?: Array<number>;
 };
 

@@ -12,15 +12,19 @@ export type { OpenAPIConfig } from './core/OpenAPI';
 
 export type { CreateProductRequest } from './models/CreateProductRequest';
 export { CreateUserRequest } from './models/CreateUserRequest';
+export type { ImageDto } from './models/ImageDto';
+export type { ImageSetResponse } from './models/ImageSetResponse';
 export type { LoginRequest } from './models/LoginRequest';
 export type { LoginResponse } from './models/LoginResponse';
 export type { ProductDto } from './models/ProductDto';
 export type { ProductPageResponse } from './models/ProductPageResponse';
 export type { RegisterRequest } from './models/RegisterRequest';
+export type { UploadImageSetRequest } from './models/UploadImageSetRequest';
 export type { UserPageResponse } from './models/UserPageResponse';
 export { UserProfile } from './models/UserProfile';
 
 export { AuthenticationService } from './services/AuthenticationService';
 export { DefaultService } from './services/DefaultService';
+export { ImageSetService } from './services/ImageSetService';
 export { ProductService } from './services/ProductService';
 export { UserService } from './services/UserService';

@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { ImageSetResponse } from './ImageSetResponse';
 export type ProductDto = {
     name?: string;
     description?: string;
@@ -10,5 +11,6 @@ export type ProductDto = {
     banner?: string;
     updated_at?: string;
     created_at?: string;
+    image_set?: ImageSetResponse;
 };
 

@@ -45,4 +45,38 @@ export class UserService {
             mediaType: 'application/json',
         });
     }
+    /**
+     * Get user detail by ID
+     * @param id
+     * @returns UserProfile User profile
+     * @throws ApiError
+     */
+    public getUsers1(
+        id: number,
+    ): CancelablePromise<UserProfile> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/users/{id}',
+            path: {
+                'id': id,
+            },
+        });
+    }
+    /**
+     * Delete user by ID
+     * @param id
+     * @returns any User deleted
+     * @throws ApiError
+     */
+    public deleteUsers(
+        id: number,
+    ): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'DELETE',
+            url: '/users/{id}',
+            path: {
+                'id': id,
+            },
+        });
+    }
 }

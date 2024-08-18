@@ -15,13 +15,26 @@ import {
   Upload,
 } from 'antd';
 import TextArea from 'antd/es/input/TextArea';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ApiClient } from '../../../api';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [itemUpdate, setItemUpdate] = useState(null);
+
+  const geAllProducts = () => {
+    new ApiClient().product.getProducts().then((res) => {
+      console.log({ res });
+    });
+
+    new ApiClient().default.postImageSet()
+  };
+
+  useEffect(() => {
+    geAllProducts();
+  }, []);
 
   function handleOkCreate(): void {
     setOpenCreateModal(false);
