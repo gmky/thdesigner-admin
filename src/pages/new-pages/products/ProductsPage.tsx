@@ -14,15 +14,18 @@ import {
   Tooltip,
   Upload,
 } from 'antd';
-import TextArea from 'antd/es/input/TextArea';
 import { useEffect, useState } from 'react';
 import { ApiClient } from '../../../api';
+import MyCkEditor from '../../../components/editor/MyCkEditor';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [itemUpdate, setItemUpdate] = useState(null);
+  const [desciption, setDesciption] = useState('');
+
+  console.log(desciption);
 
   const geAllProducts = () => {
     new ApiClient().product.getProducts().then((res) => {
@@ -176,7 +179,8 @@ export default function ProductsPage() {
           </Form.Item>
 
           <Form.Item label="Mô tả">
-            <TextArea rows={4} />
+            <MyCkEditor initialData={''} setData={setDesciption} />
+            {/* {parse(desciption)} */}
           </Form.Item>
 
           <Form.Item label="">
