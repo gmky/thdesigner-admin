@@ -17,6 +17,7 @@ import {
 import { useEffect, useState } from 'react';
 import { ApiClient } from '../../../api';
 import MyCkEditor from '../../../components/editor/MyCkEditor';
+import UploadProduct from '../../../components/UploadProduct/UploadProduct';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -218,15 +219,32 @@ export default function ProductsPage() {
           </Form.Item>
 
           <Form.Item
-            label="Collections"
+            label="Gallery"
             valuePropName="fileList"
             getValueFromEvent={normFile}
           >
-            <Upload listType="picture-card">
+            {/* <Upload listType="picture-card">
               <button style={{ border: 0, background: 'none' }} type="button">
                 <PlusOutlined />
               </button>
-            </Upload>
+            </Upload> */}
+            <UploadProduct
+              handleMain={() => {
+                console.log('main');
+              }}
+              handleTopButtonHover={() => {
+                console.log('handleTopButtonHover');
+              }}
+              handleRightButtonHover={() => {
+                console.log('handleRightButtonHover');
+              }}
+              handleBottomButtonHover={() => {
+                console.log('handleBottomButtonHover');
+              }}
+              handleLeftButtonHover={() => {
+                console.log('handleLeftButtonHover');
+              }}
+            />
           </Form.Item>
 
           <Form.Item>
