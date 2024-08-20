@@ -11,3 +11,8 @@
 [Link antd](https://ant.design/)
 <br />
 [Link openapi github](https://github.com/gmky/thdesign/blob/main/client-api.openapi.yaml)
+
+{
+"email":"admin@gmky.dev",
+"password":"b15dcpt082"
+}

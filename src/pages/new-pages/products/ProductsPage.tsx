@@ -1,23 +1,25 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  MinusCircleOutlined,
+  PlusOutlined,
+} from '@ant-design/icons';
 import {
   Button,
-  Checkbox,
   Divider,
   Flex,
   Form,
   FormProps,
   Input,
   Modal,
-  Select,
   Space,
   Table,
   Tooltip,
   Upload,
 } from 'antd';
 import { useEffect, useState } from 'react';
-import { ApiClient } from '../../../api';
+import { ApiClient, CreateProductRequest } from '../../../api';
 import MyCkEditor from '../../../components/editor/MyCkEditor';
-import UploadProduct from '../../../components/UploadProduct/UploadProduct';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -27,9 +29,13 @@ export default function ProductsPage() {
   const [desciption, setDesciption] = useState('');
 
   console.log(desciption);
+  const api = new ApiClient({
+    TOKEN:
+      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwaS4xMGFyY2h2aXouY29tL2FwaS9hdXRoL2xvZ2luIiwiaWF0IjoxNzI0MTczNzA1LCJleHAiOjE3MjQxNzczMDUsIm5iZiI6MTcyNDE3MzcwNSwianRpIjoiNXM5dkt6M25GbTZmajBaTSIsInN1YiI6IjEiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3In0.ZYaDNz-TrmfhL9v94derTy3oYDDM0F7jgshBobjeE-8',
+  });
 
   const geAllProducts = () => {
-    new ApiClient().product.getProducts().then((res) => {
+    api.product.getProducts().then((res) => {
       console.log({ res });
     });
   };
@@ -95,7 +101,7 @@ export default function ProductsPage() {
     },
 
     {
-      title: 'Action',
+      title: 'Hành động',
       key: 'id',
       render: (item: any) => (
         <Space>
@@ -126,17 +132,11 @@ export default function ProductsPage() {
     },
   ];
 
-  type FieldType = {
-    username?: string;
-    password?: string;
-    remember?: string;
-  };
-
-  const onFinish: FormProps<FieldType>['onFinish'] = (values) => {
+  const onFinish: FormProps<CreateProductRequest>['onFinish'] = (values) => {
     console.log('Success:', values);
   };
 
-  const onFinishFailed: FormProps<FieldType>['onFinishFailed'] = (
+  const onFinishFailed: FormProps<CreateProductRequest>['onFinishFailed'] = (
     errorInfo
   ) => {
     console.log('Failed:', errorInfo);
@@ -149,12 +149,26 @@ export default function ProductsPage() {
     return e?.fileList;
   };
 
+  // const beforeUpload = (file: any) => {
+  //   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+  //   if (!isJpgOrPng) {
+  //     message.error('You can only upload JPG/PNG file!');
+  //   }
+  //   const isLt2M = file.size / 1024 / 1024 < 2;
+  //   if (!isLt2M) {
+  //     message.error('Image must smaller than 2MB!');
+  //   }
+  //   return isJpgOrPng && isLt2M;
+  // };
+
+  const [form] = Form.useForm();
+
   return (
     <div>
       {/* modal create */}
       <Modal
         open={openCreateModal}
-        title="Thêm mới sản phẩm"
+        title="Thêm mới"
         onOk={handleOkCreate}
         onCancel={handleCancelCreate}
         footer={() => <></>}
@@ -170,10 +184,19 @@ export default function ProductsPage() {
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           autoComplete="off"
+          form={form}
         >
-          <Form.Item<FieldType>
+          <Form.Item<CreateProductRequest>
             label="Tên dự án"
-            // name="nameProduct"
+            name="name"
+            // rules={[{ required: true, message: 'Please input your name!' }]}
+          >
+            <Input />
+          </Form.Item>
+
+          <Form.Item<CreateProductRequest>
+            label="Link"
+            name="external_link"
             // rules={[{ required: true, message: 'Please input your name!' }]}
           >
             <Input />
@@ -184,22 +207,13 @@ export default function ProductsPage() {
             {/* {parse(desciption)} */}
           </Form.Item>
 
-          <Form.Item label="">
-            <Checkbox>Published</Checkbox>
-          </Form.Item>
-
-          <Form.Item label="Loại">
-            <Select
-              options={[{ value: 'sample', label: <span>sample</span> }]}
-            />
-          </Form.Item>
-
           <Form.Item
             label="Banner"
-            valuePropName="fileList"
+            name="banner"
+            valuePropName="banner"
             getValueFromEvent={normFile}
           >
-            <Upload listType="picture-card">
+            <Upload listType="picture-card" name="banner">
               <button style={{ border: 0, background: 'none' }} type="button">
                 <PlusOutlined />
               </button>
@@ -208,48 +222,73 @@ export default function ProductsPage() {
 
           <Form.Item
             label="Thumbnail"
-            valuePropName="fileList"
+            name={'thumbnail'}
+            valuePropName="thumbnail"
             getValueFromEvent={normFile}
           >
-            <Upload listType="picture-card">
+            <Upload listType="picture-card" name="thumbnail">
               <button style={{ border: 0, background: 'none' }} type="button">
                 <PlusOutlined />
               </button>
             </Upload>
           </Form.Item>
 
-          <Form.Item
-            label="Gallery"
-            valuePropName="fileList"
-            getValueFromEvent={normFile}
-          >
-            {/* <Upload listType="picture-card">
-              <button style={{ border: 0, background: 'none' }} type="button">
-                <PlusOutlined />
-              </button>
-            </Upload> */}
-            <UploadProduct
-              handleMain={() => {
-                console.log('main');
-              }}
-              handleTopButtonHover={() => {
-                console.log('handleTopButtonHover');
-              }}
-              handleRightButtonHover={() => {
-                console.log('handleRightButtonHover');
-              }}
-              handleBottomButtonHover={() => {
-                console.log('handleBottomButtonHover');
-              }}
-              handleLeftButtonHover={() => {
-                console.log('handleLeftButtonHover');
-              }}
-            />
-          </Form.Item>
+          <div>Gallery</div>
+          <Form.List name="users">
+            {(fields, { add, remove }) => (
+              <>
+                {fields.map(({ key, name, ...restField }) => (
+                  <Space
+                    key={key}
+                    style={{ display: 'flex', marginBottom: 8 }}
+                    align="baseline"
+                  >
+                    <Form.Item {...restField} name={[name, 'first']}>
+                      <Upload listType="picture-card">
+                        <button
+                          style={{ border: 0, background: 'none' }}
+                          type="button"
+                        >
+                          <PlusOutlined />
+                        </button>
+                      </Upload>
+                    </Form.Item>
+                    <Form.Item {...restField} name={[name, 'last']}>
+                      <Upload listType="picture-card">
+                        <button
+                          style={{ border: 0, background: 'none' }}
+                          type="button"
+                        >
+                          <PlusOutlined />
+                        </button>
+                      </Upload>
+                    </Form.Item>
+                    <MinusCircleOutlined onClick={() => remove(name)} />
+                  </Space>
+                ))}
+                <Form.Item>
+                  <Button
+                    type="dashed"
+                    onClick={() => add()}
+                    block
+                    icon={<PlusOutlined />}
+                  >
+                    Thêm dòng
+                  </Button>
+                </Form.Item>
+              </>
+            )}
+          </Form.List>
 
           <Form.Item>
-            <Space align="center">
-              <Button type="default" htmlType="button">
+            <Space style={{ justifyContent: 'center' }}>
+              <Button
+                type="default"
+                htmlType="button"
+                onClick={() => {
+                  setOpenCreateModal(false);
+                }}
+              >
                 Huỷ
               </Button>
               <Button type="primary" htmlType="submit">
@@ -263,7 +302,7 @@ export default function ProductsPage() {
       {/* modal update */}
       <Modal
         open={openUpdateModal}
-        title="Cập nhật sản phẩm"
+        title="Cập nhật"
         onOk={handleOkUpdate}
         onCancel={handleCancelUpdate}
         okText="Đồng ý"
@@ -279,13 +318,13 @@ export default function ProductsPage() {
       {/* modal delete */}
       <Modal
         open={openDeleteModal}
-        title="Cập nhật sản phẩm"
+        title="Xác nhận"
         onOk={handleCancelDelete}
         onCancel={handleOkDelete}
         okText="Đồng ý"
         cancelText="Huỷ"
       >
-        <p>Bạn có chắc chắn muốn xoá sản phẩm này không</p>
+        <p>Bạn có chắc chắn muốn xoá?</p>
       </Modal>
 
       <Flex align="flex-end">

@@ -10,6 +10,9 @@ export { CancelablePromise, CancelError } from './core/CancelablePromise';
 export { OpenAPI } from './core/OpenAPI';
 export type { OpenAPIConfig } from './core/OpenAPI';
 
+export type { AuthorDto } from './models/AuthorDto';
+export type { AuthorPageResponse } from './models/AuthorPageResponse';
+export type { CreateAuthorRequest } from './models/CreateAuthorRequest';
 export type { CreateProductRequest } from './models/CreateProductRequest';
 export { CreateUserRequest } from './models/CreateUserRequest';
 export type { ImageDto } from './models/ImageDto';
@@ -24,7 +27,7 @@ export type { UserPageResponse } from './models/UserPageResponse';
 export { UserProfile } from './models/UserProfile';
 
 export { AuthenticationService } from './services/AuthenticationService';
-export { DefaultService } from './services/DefaultService';
+export { AuthorService } from './services/AuthorService';
 export { ImageSetService } from './services/ImageSetService';
 export { ProductService } from './services/ProductService';
 export { UserService } from './services/UserService';

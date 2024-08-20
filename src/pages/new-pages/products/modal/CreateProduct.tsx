@@ -1,3 +1,3 @@
 export default function CreateProduct() {
-  return <div>CreateProduct</div>;
+  return <div>ok</div>;
 }
