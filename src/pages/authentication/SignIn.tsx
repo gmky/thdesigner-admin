@@ -46,12 +46,13 @@ export const SignInPage = () => {
           content: 'Đăng nhập thành công',
         });
         setLoading(false);
-        navigate('/.../../products');
+        localStorage.setItem('access_token', res.access_token || '');
+        navigate('/products');
       })
       .catch((error: any) => {
         message.error(error.message);
         setLoading(false);
-        navigate('/.../../products');
+        // navigate('/../../products');
       });
   };
 

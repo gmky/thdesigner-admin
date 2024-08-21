@@ -18,8 +18,9 @@ import {
   message,
 } from 'antd';
 import { useEffect, useState } from 'react';
-import { ApiClient, AuthorDto, CreateAuthorRequest } from '../../../api';
+import { AuthorDto, CreateAuthorRequest } from '../../../api';
 import { fileToBlob } from '../../../utils/file';
+import { api } from '../../../App';
 
 export default function AuthorPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -28,11 +29,6 @@ export default function AuthorPage() {
   const [itemUpdate, setItemUpdate] = useState(null);
   const [dataAuthor, setDataAuthor] = useState<AuthorDto[]>();
   const [reFetchAuthors, setReFetchAuthors] = useState(0);
-
-  const api = new ApiClient({
-    TOKEN:
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwaS4xMGFyY2h2aXouY29tL2FwaS9hdXRoL2xvZ2luIiwiaWF0IjoxNzI0MTc3NTY2LCJleHAiOjE3MjQxODExNjYsIm5iZiI6MTcyNDE3NzU2NiwianRpIjoiV0RuVlQxRldPdVNUSVpyVyIsInN1YiI6IjEiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3In0.qOhn1opGyIl1FWz7sYn1pqvsK17kl9Ilu5zJwxBtoKE',
-  });
 
   const getListAuthors = () => {
     api.author.getAuthors().then((res) => {

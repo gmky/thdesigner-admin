@@ -46,6 +46,7 @@ import React, { ReactNode, useEffect } from 'react';
 import { AboutPage } from '../pages/About.tsx';
 import ProductsPage from '../pages/new-pages/products/ProductsPage.tsx';
 import AuthorPage from '../pages/new-pages/author/AuthorPage.tsx';
+import AuthWrapper from '../pages/authentication/AuthWrapper.tsx';
 
 // Custom scroll restoration function
 export const ScrollToTop: React.FC = () => {
@@ -98,13 +99,22 @@ const router = createBrowserRouter([
       {
         index: true,
         path: '',
-        element: <ProductsPage />,
+        element: (
+          <AuthWrapper>
+            <ProductsPage />
+          </AuthWrapper>
+        ),
       },
     ],
   },
   {
     path: '/authors',
-    element: <PageWrapper children={<DashboardLayout />} />,
+    element: (
+      <AuthWrapper>
+        {' '}
+        <PageWrapper children={<DashboardLayout />} />{' '}
+      </AuthWrapper>
+    ),
     errorElement: <ErrorPage />,
     children: [
       {

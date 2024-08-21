@@ -18,8 +18,9 @@ import {
   Upload,
 } from 'antd';
 import { useEffect, useState } from 'react';
-import { ApiClient, CreateProductRequest } from '../../../api';
+import { CreateProductRequest } from '../../../api';
 import MyCkEditor from '../../../components/editor/MyCkEditor';
+import { api } from '../../../App';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -29,10 +30,6 @@ export default function ProductsPage() {
   const [desciption, setDesciption] = useState('');
 
   console.log(desciption);
-  const api = new ApiClient({
-    TOKEN:
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL2FwaS4xMGFyY2h2aXouY29tL2FwaS9hdXRoL2xvZ2luIiwiaWF0IjoxNzI0MTczNzA1LCJleHAiOjE3MjQxNzczMDUsIm5iZiI6MTcyNDE3MzcwNSwianRpIjoiNXM5dkt6M25GbTZmajBaTSIsInN1YiI6IjEiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3In0.ZYaDNz-TrmfhL9v94derTy3oYDDM0F7jgshBobjeE-8',
-  });
 
   const geAllProducts = () => {
     api.product.getProducts().then((res) => {
