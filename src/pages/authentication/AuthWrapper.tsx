@@ -4,6 +4,8 @@ export default function AuthWrapper({ children }: any) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  return <>{children}</>;
+
   const accessToken = localStorage.getItem('access_token');
 
   if (!accessToken) {
