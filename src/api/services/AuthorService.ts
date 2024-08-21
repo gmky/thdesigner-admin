@@ -60,4 +60,40 @@ export class AuthorService {
       },
     });
   }
+  /**
+   * Update author by ID
+   * @param id
+   * @param formData
+   * @returns AuthorDto Update successfully
+   * @throws ApiError
+   */
+  public putAuthors(
+    id?: number,
+    formData?: CreateAuthorRequest
+  ): CancelablePromise<AuthorDto> {
+    return this.httpRequest.request({
+      method: 'PUT',
+      url: '/authors/{id}',
+      path: {
+        id: id,
+      },
+      formData: formData,
+      mediaType: 'multipart/form-data',
+    });
+  }
+  /**
+   * Delete author
+   * @param id
+   * @returns any Deleted
+   * @throws ApiError
+   */
+  public deleteAuthors(id?: number): CancelablePromise<any> {
+    return this.httpRequest.request({
+      method: 'DELETE',
+      url: '/authors/{id}',
+      path: {
+        id: id,
+      },
+    });
+  }
 }

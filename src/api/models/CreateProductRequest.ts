@@ -13,4 +13,5 @@ export type CreateProductRequest = {
   featured_images?: Array<Blob>;
   image_set?: Array<number>;
   author_id?: number;
+  'image_set[]'?: Array<number>;
 };

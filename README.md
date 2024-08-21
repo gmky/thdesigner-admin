@@ -16,3 +16,9 @@
 "email":"admin@gmky.dev",
 "password":"b15dcpt082"
 }
+
+```
+yarn gen-api
+```
+
+Một số file api sau khi gen phải update lấy từ backupapi folder

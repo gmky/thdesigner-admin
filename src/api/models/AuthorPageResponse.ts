@@ -9,4 +9,5 @@ export type AuthorPageResponse = {
   from?: number;
   to?: number;
   per_page?: number;
+  total?: number;
 };

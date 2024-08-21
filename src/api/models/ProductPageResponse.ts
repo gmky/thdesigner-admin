@@ -4,10 +4,10 @@
 /* eslint-disable */
 import type { ProductDto } from './ProductDto';
 export type ProductPageResponse = {
-    current_page?: number;
-    data?: Array<ProductDto>;
-    from?: number;
-    to?: number;
-    per_page?: number;
+  current_page?: number;
+  data?: Array<ProductDto>;
+  from?: number;
+  to?: number;
+  per_page?: number;
+  total?: number;
 };
-

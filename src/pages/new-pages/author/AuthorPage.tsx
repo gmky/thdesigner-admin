@@ -19,16 +19,20 @@ import {
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { AuthorDto, CreateAuthorRequest } from '../../../api';
-import { fileToBlob } from '../../../utils/file';
+import { fileToBlob, urlToBlob } from '../../../utils/file';
 import { api } from '../../../App';
 
 export default function AuthorPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const [itemUpdate, setItemUpdate] = useState(null);
+  const [itemUpdate, setItemUpdate] = useState<any>();
+  const [itemDelete, setItemDelete] = useState<any>();
   const [dataAuthor, setDataAuthor] = useState<AuthorDto[]>();
   const [reFetchAuthors, setReFetchAuthors] = useState(0);
+  const [avatarUpdate, setAvatarUpdate] = useState<any>(null);
+
+  const [formUpdate] = Form.useForm();
 
   const getListAuthors = () => {
     api.author.getAuthors().then((res) => {
@@ -45,11 +49,21 @@ export default function AuthorPage() {
   }
 
   function handleCancelUpdate(): void {
+    formUpdate.resetFields();
+    setAvatarUpdate(null);
     setOpenUpdateModal(false);
   }
 
   function handleOkDelete(): void {
-    setOpenDeleteModal(false);
+    api.author
+      .deleteAuthors(itemDelete?.id)
+      .then(() => {
+        setReFetchAuthors(reFetchAuthors + 1);
+        setOpenDeleteModal(false);
+      })
+      .catch((error) => {
+        message.error(error.message);
+      });
   }
 
   function handleCancelDelete(): void {
@@ -93,9 +107,9 @@ export default function AuthorPage() {
               icon={<EditOutlined />}
               onClick={() => {
                 setItemUpdate(item);
-                console.log(itemUpdate);
-
-                setOpenUpdateModal(true);
+                setTimeout(() => {
+                  setOpenUpdateModal(true);
+                });
               }}
             />
           </Tooltip>
@@ -104,6 +118,7 @@ export default function AuthorPage() {
               type="primary"
               icon={<DeleteOutlined />}
               onClick={() => {
+                setItemDelete(item);
                 setOpenDeleteModal(true);
               }}
               danger
@@ -114,7 +129,9 @@ export default function AuthorPage() {
     },
   ];
 
-  const onFinish: FormProps<CreateAuthorRequest>['onFinish'] = (values) => {
+  const onFinish: FormProps<CreateAuthorRequest>['onFinish'] = (
+    values: any
+  ) => {
     api.author
       .postAuthors({
         ...values,
@@ -124,6 +141,30 @@ export default function AuthorPage() {
         setReFetchAuthors(reFetchAuthors + 1);
         setOpenCreateModal(false);
         message.success('Thêm mới thành công');
+      })
+      .catch((error: any) => {
+        message.error(error.message);
+      });
+  };
+
+  const onUpdateFinish: FormProps<CreateAuthorRequest>['onFinish'] = async (
+    values: any
+  ) => {
+    const avatar = avatarUpdate
+      ? fileToBlob(avatarUpdate)
+      : await urlToBlob(itemUpdate.avatar);
+
+    api.author
+      .putAuthors(itemUpdate.id, {
+        ...itemUpdate,
+        ...values,
+        avatar,
+      })
+      .then(() => {
+        setReFetchAuthors(reFetchAuthors + 1);
+        setOpenUpdateModal(false);
+        setAvatarUpdate(null);
+        message.success('Cập nhật thành công');
       })
       .catch((error: any) => {
         message.error(error.message);
@@ -160,7 +201,7 @@ export default function AuthorPage() {
             <Form.Item<CreateAuthorRequest>
               label="Họ và tên"
               name="name"
-              rules={[{ required: true, message: 'Please input your name!' }]}
+              rules={[{ required: true, message: 'Vui lòng nhập họ và tên!' }]}
             >
               <Input />
             </Form.Item>
@@ -168,7 +209,7 @@ export default function AuthorPage() {
             <Form.Item<CreateAuthorRequest>
               label="Email"
               name="email"
-              rules={[{ required: true, message: 'Please input your email!' }]}
+              rules={[{ required: true, message: 'Vui lòng nhập email!' }]}
             >
               <Input type="email" />
             </Form.Item>
@@ -198,12 +239,63 @@ export default function AuthorPage() {
           onCancel={handleCancelUpdate}
           okText="Đồng ý"
           cancelText="Huỷ"
+          footer={<></>}
         >
-          <p>Some contents...</p>
-          <p>Some contents...</p>
-          <p>Some contents...</p>
-          <p>Some contents...</p>
-          <p>Some contents...</p>
+          <Form
+            name="basic"
+            onFinish={onUpdateFinish}
+            onFinishFailed={onFinishFailed}
+            autoComplete="off"
+            layout="vertical"
+            initialValues={itemUpdate}
+            form={formUpdate}
+          >
+            {/* <pre>{JSON.stringify(itemUpdate)}</pre> */}
+            <Form.Item<CreateAuthorRequest>
+              label="Họ và tên"
+              name="name"
+              rules={[{ required: true, message: 'Vui lòng nhập họ và tên!' }]}
+            >
+              <Input />
+            </Form.Item>
+
+            <Form.Item<CreateAuthorRequest>
+              label="Email"
+              name="email"
+              rules={[{ required: true, message: 'Vui lòng nhập email!' }]}
+            >
+              <Input type="email" />
+            </Form.Item>
+
+            {/* <pre>{JSON.stringify(avatar)}</pre> */}
+
+            <Form.Item<CreateAuthorRequest> label="Avatar" name="avatar">
+              <Space style={{ gap: 1 }}>
+                {!avatarUpdate && (
+                  <Image src={itemUpdate.avatar} width={101.17} />
+                )}
+                <Upload
+                  onRemove={() => {
+                    setAvatarUpdate(null);
+                  }}
+                  listType="picture-card"
+                  maxCount={1}
+                  beforeUpload={(file) => {
+                    setAvatarUpdate(file);
+                    return false;
+                  }}
+                >
+                  <UploadOutlined />
+                </Upload>
+              </Space>
+            </Form.Item>
+
+            <Form.Item wrapperCol={{ offset: 12, span: 24 }}>
+              <Button type="primary" htmlType="submit">
+                Lưu
+              </Button>
+            </Form.Item>
+          </Form>
         </Modal>
       )}
 
@@ -211,8 +303,8 @@ export default function AuthorPage() {
       <Modal
         open={openDeleteModal}
         title="Xác nhận "
-        onOk={handleCancelDelete}
-        onCancel={handleOkDelete}
+        onOk={handleOkDelete}
+        onCancel={handleCancelDelete}
         okText="Đồng ý"
         cancelText="Huỷ"
       >

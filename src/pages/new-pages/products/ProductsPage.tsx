@@ -10,7 +10,9 @@ import {
   Flex,
   Form,
   FormProps,
+  Image,
   Input,
+  message,
   Modal,
   Select,
   Space,
@@ -34,12 +36,12 @@ export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const [itemUpdate, setItemUpdate] = useState(null);
-  const [desciption, setDesciption] = useState('');
+  const [itemUpdate, setItemUpdate] = useState<any>();
+  const [description, setDescription] = useState('');
   const [dataProducts, setDataProducts] = useState<ProductPageResponse>();
   const [dataAuthors, setDataAuthors] = useState<AuthorPageResponse>();
 
-  console.log(desciption);
+  console.log(description);
   console.log(Option);
   console.log(fileToBlob);
   console.log(dataProducts);
@@ -49,7 +51,7 @@ export default function ProductsPage() {
 
   const geAllProducts = () => {
     api.product.getProducts().then((res) => {
-      console.log({ res });
+      setDataProducts(res);
     });
   };
 
@@ -81,43 +83,38 @@ export default function ProductsPage() {
   }
 
   function handleOkDelete(): void {
-    setOpenDeleteModal(false);
+    debugger;
+    api.product
+      .deleteProducts(itemUpdate?.id)
+      .then(() => {
+        setOpenDeleteModal(false);
+        geAllProducts();
+      })
+      .catch((error) => {
+        message.error(error.message);
+      });
   }
 
   function handleCancelDelete(): void {
     setOpenDeleteModal(false);
   }
 
-  const dataSource = [
-    {
-      key: '1',
-      name: 'Mike',
-      age: 32,
-      address: '10 Downing Street',
-    },
-    {
-      key: '2',
-      name: 'John',
-      age: 42,
-      address: '10 Downing Street',
-    },
-  ];
-
   const columns = [
     {
-      title: 'Name',
+      title: 'Tên dự án',
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: 'Age',
-      dataIndex: 'age',
-      key: 'age',
+      title: 'Thumbnail',
+      dataIndex: 'thumbnail',
+      render: (thumbnail: string) => <Image width={40} src={thumbnail} />,
     },
     {
-      title: 'Address',
-      dataIndex: 'address',
-      key: 'address',
+      title: 'Banner',
+      dataIndex: 'banner',
+      key: 'banner',
+      render: (banner: string) => <Image width={40} src={banner} />,
     },
 
     {
@@ -142,6 +139,7 @@ export default function ProductsPage() {
               type="primary"
               icon={<DeleteOutlined />}
               onClick={() => {
+                setItemUpdate(item);
                 setOpenDeleteModal(true);
               }}
               danger
@@ -152,23 +150,70 @@ export default function ProductsPage() {
     },
   ];
 
-  const onFinish: FormProps<CreateProductRequest>['onFinish'] = (values) => {
+  const onFinish: FormProps<CreateProductRequest>['onFinish'] = async (
+    values: any
+  ) => {
     console.log({ values });
+    const { banner, thumbnail, gallery, ...rest } = values;
+    console.log({ rest });
 
-    // const { gallery, thumbnail, banner } = values || {};
+    const abc = gallery
+      .map((item: any) => {
+        const { first, second } = item || {};
+        let file: any[] = [];
 
-    // api.imageSet.postImageSet({ images: fileToBlob() })
+        const hasOriginFileObj = (dataPosition: any) => {
+          if (dataPosition?.fileList?.length > 0) {
+            return true;
+          }
+          return false;
+        };
 
-    // Promise.all([promise1, promise2, promise3]).then((values) => {
-    //   console.log(values);
-    // });
+        const getOriginFileObj = (dataPosition: any) => {
+          return dataPosition?.file?.originFileObj;
+        };
 
-    // api.product.postProducts({ ...values, thumbnail: fileToBlob(thumbnail), banner: fileToBlob(banner) }).then(() => {
-    //   geAllProducts();
-    // }).catch(error => {
+        if (hasOriginFileObj(first)) {
+          file = [getOriginFileObj(first)];
+        }
 
-    //   message.error(error.message)
-    // })
+        if (hasOriginFileObj(second)) {
+          file = [...file, getOriginFileObj(second)];
+        }
+
+        return file;
+      })
+      .map((files: any) => {
+        return api.imageSet.postImageSet({
+          images: files.map((file: any) => fileToBlob(file)),
+        });
+      });
+
+    try {
+      const imageSetObject = await Promise.all(abc);
+
+      const buildBodyCreate = () => {
+        const image_set = imageSetObject.map((item) => item.id).flat();
+        console.log({ image_set });
+
+        return {
+          ...rest,
+          thumbnail: fileToBlob(thumbnail[0]?.originFileObj),
+          banner: fileToBlob(banner[0]?.originFileObj),
+          description,
+          'image_set[]': image_set,
+          published: 1,
+        };
+      };
+      console.log(buildBodyCreate());
+
+      await api.product.postProducts(buildBodyCreate());
+      message.success('Thêm mới sản phẩm thành công');
+      geAllProducts();
+      setOpenCreateModal(false);
+    } catch (error: any) {
+      message.error(error.message);
+    }
   };
 
   const onFinishFailed: FormProps<CreateProductRequest>['onFinishFailed'] = (
@@ -183,18 +228,6 @@ export default function ProductsPage() {
     }
     return e?.fileList;
   };
-
-  // const beforeUpload = (file: any) => {
-  //   const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-  //   if (!isJpgOrPng) {
-  //     message.error('You can only upload JPG/PNG file!');
-  //   }
-  //   const isLt2M = file.size / 1024 / 1024 < 2;
-  //   if (!isLt2M) {
-  //     message.error('Image must smaller than 2MB!');
-  //   }
-  //   return isJpgOrPng && isLt2M;
-  // };
 
   const [form] = Form.useForm();
 
@@ -239,22 +272,22 @@ export default function ProductsPage() {
               <Input />
             </Form.Item>
 
-            {/* <Form.Item<CreateProductRequest>
-            label="Tác giả"
-            name="author_id"
-          // rules={[{ required: true, message: 'Vui lòng chọn tác giả!' }]}
-          >
-            <Select placeholder="Chọn tác giả">
-              {
-                dataAuthors?.data?.map(author =>
-                  <Option value={author.id}>{author.name}({author.email})</Option>
-                )
-              }
-            </Select>
-          </Form.Item> */}
+            <Form.Item<CreateProductRequest>
+              label="Tác giả"
+              name="author_id"
+              // rules={[{ required: true, message: 'Vui lòng chọn tác giả!' }]}
+            >
+              <Select placeholder="Chọn tác giả">
+                {dataAuthors?.data?.map((author) => (
+                  <Option value={author.id}>
+                    {author.name}({author.email})
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
 
             <Form.Item label="Mô tả">
-              <MyCkEditor initialData={''} setData={setDesciption} />
+              <MyCkEditor initialData={''} setData={setDescription} />
               {/* {parse(desciption)} */}
             </Form.Item>
 
@@ -372,8 +405,8 @@ export default function ProductsPage() {
       <Modal
         open={openDeleteModal}
         title="Xác nhận"
-        onOk={handleCancelDelete}
-        onCancel={handleOkDelete}
+        onOk={handleOkDelete}
+        onCancel={handleCancelDelete}
         okText="Đồng ý"
         cancelText="Huỷ"
       >
@@ -395,7 +428,7 @@ export default function ProductsPage() {
 
       {/* show all product */}
 
-      <Table dataSource={dataSource} columns={columns} />
+      <Table dataSource={dataProducts?.data} columns={columns} />
     </div>
   );
 }

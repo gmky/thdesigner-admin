@@ -16,6 +16,7 @@ export type { CreateAuthorRequest } from './models/CreateAuthorRequest';
 export type { CreateProductRequest } from './models/CreateProductRequest';
 export { CreateUserRequest } from './models/CreateUserRequest';
 export type { ImageDto } from './models/ImageDto';
+export type { ImagePageResponse } from './models/ImagePageResponse';
 export type { ImageSetResponse } from './models/ImageSetResponse';
 export type { LoginRequest } from './models/LoginRequest';
 export type { LoginResponse } from './models/LoginResponse';
@@ -28,6 +29,7 @@ export { UserProfile } from './models/UserProfile';
 
 export { AuthenticationService } from './services/AuthenticationService';
 export { AuthorService } from './services/AuthorService';
+export { ImageService } from './services/ImageService';
 export { ImageSetService } from './services/ImageSetService';
 export { ProductService } from './services/ProductService';
 export { UserService } from './services/UserService';

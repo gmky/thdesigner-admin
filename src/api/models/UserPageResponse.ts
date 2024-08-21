@@ -4,10 +4,10 @@
 /* eslint-disable */
 import type { UserProfile } from './UserProfile';
 export type UserPageResponse = {
-    current_page?: number;
-    data?: Array<UserProfile>;
-    from?: number;
-    to?: number;
-    per_page?: number;
+  current_page?: number;
+  data?: Array<UserProfile>;
+  from?: number;
+  to?: number;
+  per_page?: number;
+  total?: number;
 };
-

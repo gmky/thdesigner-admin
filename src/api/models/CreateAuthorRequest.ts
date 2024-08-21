@@ -5,5 +5,5 @@
 export type CreateAuthorRequest = {
   name: string;
   email: string;
-  avatar?: Blob | any;
+  avatar?: Blob;
 };
