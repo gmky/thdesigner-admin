@@ -33,10 +33,15 @@ export class ApiClient {
       HEADERS: config?.HEADERS,
       ENCODE_PATH: config?.ENCODE_PATH,
     });
+
     this.authentication = new AuthenticationService(this.request);
     this.author = new AuthorService(this.request);
     this.imageSet = new ImageSetService(this.request);
     this.product = new ProductService(this.request);
     this.user = new UserService(this.request);
+  }
+
+  public setToken(token: string | undefined) {
+    this.request.config.TOKEN = token;
   }
 }
