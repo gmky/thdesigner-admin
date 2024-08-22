@@ -15,7 +15,6 @@ import {
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
 import {
   CSSTransition,
@@ -48,11 +47,11 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   const nodeRef = useRef(null);
   const floatBtnRef = useRef(null);
   const items: MenuProps['items'] = [
-    {
-      key: 'user-profile-link',
-      label: 'profile',
-      icon: <UserOutlined />,
-    },
+    // {
+    //   key: 'user-profile-link',
+    //   label: 'profile',
+    //   icon: <UserOutlined />,
+    // },
     // {
     //   key: 'user-settings-link',
     //   label: 'settings',
@@ -72,13 +71,11 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
       icon: <LogoutOutlined />,
       danger: true,
       onClick: () => {
-        message.open({
-          type: 'loading',
-          content: 'signing you out',
-        });
+        localStorage.removeItem('access_token');
+        navigate(PATH_LANDING.root);
 
         setTimeout(() => {
-          navigate(PATH_LANDING.root);
+          message.success('Đăng xuất thành công');
         }, 1000);
       },
     },

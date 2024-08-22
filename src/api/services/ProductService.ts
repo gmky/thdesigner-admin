@@ -67,12 +67,12 @@ export class ProductService {
    * @returns ProductDto Product updated
    * @throws ApiError
    */
-  public putProducts(
+  public postProducts1(
     id: number,
     formData?: CreateProductRequest
   ): CancelablePromise<ProductDto> {
     return this.httpRequest.request({
-      method: 'PUT',
+      method: 'POST',
       url: '/products/{id}',
       path: {
         id: id,

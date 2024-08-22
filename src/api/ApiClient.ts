@@ -26,7 +26,6 @@ export class ApiClient {
   ) {
     const accessTokenLocalStorage =
       localStorage.getItem('access_token') || undefined;
-
     this.request = new HttpRequest({
       BASE: config?.BASE ?? 'https://api.10archviz.com/api',
       VERSION: config?.VERSION ?? '1.0.0',

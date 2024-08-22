@@ -19,7 +19,7 @@ import {
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { AuthorDto, CreateAuthorRequest } from '../../../api';
-import { fileToBlob, urlToBlob } from '../../../utils/file';
+import { fileToBlob } from '../../../utils/file';
 import { api } from '../../../App';
 
 export default function AuthorPage() {
@@ -150,12 +150,10 @@ export default function AuthorPage() {
   const onUpdateFinish: FormProps<CreateAuthorRequest>['onFinish'] = async (
     values: any
   ) => {
-    const avatar = avatarUpdate
-      ? fileToBlob(avatarUpdate)
-      : await urlToBlob(itemUpdate.avatar);
+    const avatar = avatarUpdate ? fileToBlob(avatarUpdate) : null;
 
     api.author
-      .putAuthors(itemUpdate.id, {
+      .postAuthors1(itemUpdate.id, {
         ...itemUpdate,
         ...values,
         avatar,

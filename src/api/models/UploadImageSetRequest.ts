@@ -3,6 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type UploadImageSetRequest = {
-    images?: Array<Blob>;
+  images?: Array<Blob>;
+  'images[]'?: Array<Blob>;
 };
-

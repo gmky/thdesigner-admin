@@ -7,7 +7,6 @@ import {
   Input,
   message,
   Row,
-  theme,
   Typography,
 } from 'antd';
 import { Logo } from '../../components';
@@ -16,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { api } from '../../App';
 
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 type FieldType = {
   email?: string;
@@ -25,9 +24,6 @@ type FieldType = {
 };
 
 export const SignInPage = () => {
-  const {
-    token: { colorPrimary },
-  } = theme.useToken();
   const isMobile = useMediaQuery({ maxWidth: 769 });
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -68,16 +64,12 @@ export const SignInPage = () => {
           align="center"
           justify="center"
           className="text-center"
-          style={{ background: colorPrimary, height: '100%', padding: '1rem' }}
+          style={{ background: '#47435b', height: '100%', padding: '1rem' }}
         >
           <Logo color="white" />
           <Title level={2} className="text-white">
-            Welcome back to Antd Admin oit 2
+            {/* Welcome back to Antd Admin oit 2 */}
           </Title>
-          <Text className="text-white" style={{ fontSize: 18 }}>
-            A dynamic and versatile multipurpose dashboard utilizing Ant Design,
-            React, TypeScript, and Vite.
-          </Text>
         </Flex>
       </Col>
       <Col xs={24} lg={12}>

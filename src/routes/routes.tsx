@@ -16,7 +16,6 @@ import {
   Error500Page,
   Error503Page,
   ErrorPage,
-  HomePage,
   MarketingDashboardPage,
   PasswordResetPage,
   ProjectsDashboardPage,
@@ -47,6 +46,7 @@ import { AboutPage } from '../pages/About.tsx';
 import ProductsPage from '../pages/new-pages/products/ProductsPage.tsx';
 import AuthorPage from '../pages/new-pages/author/AuthorPage.tsx';
 import AuthWrapper from '../pages/authentication/AuthWrapper.tsx';
+import MyHome from '../pages/new-pages/MyHome.tsx';
 
 // Custom scroll restoration function
 export const ScrollToTop: React.FC = () => {
@@ -80,16 +80,16 @@ const PageWrapper = ({ children }: PageProps) => {
 // Create the router
 const router = createBrowserRouter([
   {
-    path: '/',
-    // element: <PageWrapper children={<DashboardLayout />} />,
-    errorElement: <ErrorPage />,
-    children: [
-      {
-        index: true,
-        path: '',
-        element: <HomePage />,
-      },
-    ],
+    path: '',
+    element: <MyHome />,
+    // errorElement: <ErrorPage />,
+    // children: [
+    //   {
+    //     index: true,
+    //     path: '',
+    //     element: <MyHome />
+    //   },
+    // ],
   },
   {
     path: '/products',

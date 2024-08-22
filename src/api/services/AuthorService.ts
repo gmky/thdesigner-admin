@@ -67,12 +67,12 @@ export class AuthorService {
    * @returns AuthorDto Update successfully
    * @throws ApiError
    */
-  public putAuthors(
+  public postAuthors1(
     id?: number,
     formData?: CreateAuthorRequest
   ): CancelablePromise<AuthorDto> {
     return this.httpRequest.request({
-      method: 'PUT',
+      method: 'POST',
       url: '/authors/{id}',
       path: {
         id: id,
