@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { ImageDto } from './ImageDto';
 export type ImageSetResponse = {
-    id?: number;
-    images?: Array<ImageDto>;
+  id?: number;
+  images?: Array<ImageDto>;
+  'images[]'?: Array<ImageDto>;
 };
-

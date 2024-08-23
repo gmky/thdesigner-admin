@@ -7,4 +7,6 @@ export type AuthorDto = {
   name?: string;
   email?: string;
   avatar?: string;
+  tags?: Array<string>;
+  job_title?: string;
 };

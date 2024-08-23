@@ -2,6 +2,8 @@ import {
   EditOutlined,
   DeleteOutlined,
   UploadOutlined,
+  PlusOutlined,
+  CloseCircleOutlined,
 } from '@ant-design/icons';
 import {
   Space,
@@ -16,8 +18,11 @@ import {
   FormProps,
   Upload,
   message,
+  InputRef,
+  Tag,
+  TableProps,
 } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AuthorDto, CreateAuthorRequest } from '../../../api';
 import { fileToBlob } from '../../../utils/file';
 import { api } from '../../../App';
@@ -32,12 +37,35 @@ export default function AuthorPage() {
   const [reFetchAuthors, setReFetchAuthors] = useState(0);
   const [avatarUpdate, setAvatarUpdate] = useState<any>(null);
 
+  // for tags
+  const [tags, setTags] = useState<string[]>([]);
+  const [inputVisible, setInputVisible] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const inputRef = useRef<InputRef>(null);
+
+  const [pagination, setPagination] = useState<any>({
+    current: 1,
+    pageSize: 10,
+  });
+
+  useEffect(() => {
+    if (inputVisible) {
+      inputRef.current?.focus();
+    }
+  }, [inputVisible]);
+
   const [formUpdate] = Form.useForm();
 
   const getListAuthors = () => {
-    api.author.getAuthors().then((res) => {
-      setDataAuthor(res.data);
-    });
+    api.author
+      .getAuthors(pagination.current, pagination.pageSize)
+      .then((res) => {
+        setDataAuthor(res.data);
+        setPagination({
+          ...pagination,
+          total: res.total,
+        });
+      });
   };
 
   useEffect(() => {
@@ -52,6 +80,7 @@ export default function AuthorPage() {
     formUpdate.resetFields();
     setAvatarUpdate(null);
     setOpenUpdateModal(false);
+    setTags([]);
   }
 
   function handleOkDelete(): void {
@@ -76,7 +105,24 @@ export default function AuthorPage() {
 
   function handleCancelCreate(): void {
     setOpenCreateModal(false);
+    setTags([]);
   }
+
+  const showInput = () => {
+    setInputVisible(true);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+  };
+
+  const handleInputConfirm = () => {
+    if (inputValue && tags.indexOf(inputValue) === -1) {
+      setTags([...tags, inputValue]);
+    }
+    setInputVisible(false);
+    setInputValue('');
+  };
 
   const columns = [
     {
@@ -89,6 +135,18 @@ export default function AuthorPage() {
       dataIndex: 'email',
       id: 'email',
     },
+    {
+      title: 'Chức vụ',
+      dataIndex: 'job_title',
+      id: 'job_title',
+    },
+    {
+      title: 'Vai trò',
+      dataIndex: 'tags',
+      id: 'tags',
+      render: (tags: string[]) => (tags || []).map((tag) => <Tag>{tag}</Tag>),
+    },
+
     {
       title: 'Avatar',
       dataIndex: 'avatar',
@@ -107,6 +165,7 @@ export default function AuthorPage() {
               icon={<EditOutlined />}
               onClick={() => {
                 setItemUpdate(item);
+                setTags(item.tags || []);
                 setTimeout(() => {
                   setOpenUpdateModal(true);
                 });
@@ -135,11 +194,13 @@ export default function AuthorPage() {
     api.author
       .postAuthors({
         ...values,
+        'tags[]': tags,
         avatar: fileToBlob(values.avatar?.file?.originFileObj),
       })
       .then(() => {
         setReFetchAuthors(reFetchAuthors + 1);
         setOpenCreateModal(false);
+        setTags([]);
         message.success('Thêm mới thành công');
       })
       .catch((error: any) => {
@@ -156,6 +217,7 @@ export default function AuthorPage() {
       .postAuthors1(itemUpdate.id, {
         ...itemUpdate,
         ...values,
+        'tags[]': tags,
         avatar,
       })
       .then(() => {
@@ -163,6 +225,7 @@ export default function AuthorPage() {
         setOpenUpdateModal(false);
         setAvatarUpdate(null);
         message.success('Cập nhật thành công');
+        setTags([]);
       })
       .catch((error: any) => {
         message.error(error.message);
@@ -173,6 +236,19 @@ export default function AuthorPage() {
     errorInfo
   ) => {
     console.log('Failed:', errorInfo);
+  };
+
+  const handleTableChange: TableProps<any>['onChange'] = (paginationTable) => {
+    console.log({ paginationTable });
+
+    setPagination(paginationTable);
+
+    setReFetchAuthors(reFetchAuthors + 1);
+
+    // `dataSource` is useless since `pageSize` changed
+    if (pagination.pageSize !== paginationTable?.pageSize) {
+      setDataAuthor([]);
+    }
   };
 
   return (
@@ -212,6 +288,39 @@ export default function AuthorPage() {
               <Input type="email" />
             </Form.Item>
 
+            <Form.Item<CreateAuthorRequest>
+              label="Chức vụ"
+              name="job_title"
+              rules={[{ required: true, message: 'Vui lòng nhập chức vụ' }]}
+            >
+              <Input />
+            </Form.Item>
+
+            <Form.Item<CreateAuthorRequest> label="Vai trò">
+              {inputVisible ? (
+                <Input
+                  ref={inputRef}
+                  type="text"
+                  size="small"
+                  style={{ width: 78 }}
+                  value={inputValue}
+                  onChange={handleInputChange}
+                  onBlur={handleInputConfirm}
+                  onPressEnter={handleInputConfirm}
+                />
+              ) : (
+                <Tag onClick={showInput}>
+                  <PlusOutlined /> Thêm tag
+                </Tag>
+              )}
+
+              {tags.map((tag) => (
+                <Tag closeIcon={<CloseCircleOutlined />} onClose={console.log}>
+                  {tag}
+                </Tag>
+              ))}
+            </Form.Item>
+
             <Form.Item<CreateAuthorRequest> label="Avatar" name="avatar">
               <Upload listType="picture-card" maxCount={1}>
                 <UploadOutlined />
@@ -248,7 +357,6 @@ export default function AuthorPage() {
             initialValues={itemUpdate}
             form={formUpdate}
           >
-            {/* <pre>{JSON.stringify(itemUpdate)}</pre> */}
             <Form.Item<CreateAuthorRequest>
               label="Họ và tên"
               name="name"
@@ -265,7 +373,38 @@ export default function AuthorPage() {
               <Input type="email" />
             </Form.Item>
 
-            {/* <pre>{JSON.stringify(avatar)}</pre> */}
+            <Form.Item<CreateAuthorRequest>
+              label="Chức vụ"
+              name="job_title"
+              rules={[{ required: true, message: 'Vui lòng nhập chức vụ!' }]}
+            >
+              <Input />
+            </Form.Item>
+
+            <Form.Item<CreateAuthorRequest> label="Vai trò">
+              {inputVisible ? (
+                <Input
+                  ref={inputRef}
+                  type="text"
+                  size="small"
+                  style={{ width: 78 }}
+                  value={inputValue}
+                  onChange={handleInputChange}
+                  onBlur={handleInputConfirm}
+                  onPressEnter={handleInputConfirm}
+                />
+              ) : (
+                <Tag onClick={showInput}>
+                  <PlusOutlined /> Thêm tag
+                </Tag>
+              )}
+
+              {tags.map((tag) => (
+                <Tag closeIcon={<CloseCircleOutlined />} onClose={console.log}>
+                  {tag}
+                </Tag>
+              ))}
+            </Form.Item>
 
             <Form.Item<CreateAuthorRequest> label="Avatar" name="avatar">
               <Space style={{ gap: 1 }}>
@@ -313,7 +452,12 @@ export default function AuthorPage() {
         <Button onClick={() => setOpenCreateModal(true)}>Thêm mới</Button>
       </Flex>
 
-      <Table dataSource={dataAuthor} columns={columns} />
+      <Table
+        dataSource={dataAuthor}
+        columns={columns}
+        pagination={pagination}
+        onChange={handleTableChange}
+      />
     </div>
   );
 }

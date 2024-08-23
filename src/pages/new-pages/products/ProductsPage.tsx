@@ -9,6 +9,7 @@ import {
   Modal,
   Space,
   Table,
+  TableProps,
   Tooltip,
 } from 'antd';
 import { useEffect, useState } from 'react';
@@ -24,21 +25,36 @@ export default function ProductsPage() {
   const [itemUpdate, setItemUpdate] = useState<any>();
   const [dataProducts, setDataProducts] = useState<ProductPageResponse>();
   const [dataAuthors, setDataAuthors] = useState<AuthorPageResponse>();
+  const [reFetchProducts, setReFetchProducts] = useState(0);
+
+  const [pagination, setPagination] = useState<any>({
+    current: 1,
+    pageSize: 10,
+  });
 
   const geAllProducts = () => {
-    api.product.getProducts().then((res) => {
-      setDataProducts(res);
-    });
+    api.product
+      .getProducts(pagination.current, pagination.pageSize)
+      .then((res) => {
+        setDataProducts(res);
+        setPagination({
+          ...pagination,
+          total: res.total,
+        });
+      });
   };
 
   const getAllAuthors = () => {
-    api.author.getAuthors().then((res) => {
+    api.author.getAuthors(1, 100000).then((res) => {
       setDataAuthors(res);
     });
   };
 
   useEffect(() => {
     geAllProducts();
+  }, [reFetchProducts]);
+
+  useEffect(() => {
     getAllAuthors();
   }, []);
 
@@ -59,7 +75,6 @@ export default function ProductsPage() {
   }
 
   function handleOkDelete(): void {
-    debugger;
     api.product
       .deleteProducts(itemUpdate?.id)
       .then(() => {
@@ -132,6 +147,19 @@ export default function ProductsPage() {
     },
   ];
 
+  const handleTableChange: TableProps<any>['onChange'] = (paginationTable) => {
+    console.log({ paginationTable });
+
+    setPagination(paginationTable);
+
+    setReFetchProducts(reFetchProducts + 1);
+
+    // `dataSource` is useless since `pageSize` changed
+    if (pagination.pageSize !== paginationTable?.pageSize) {
+      setDataProducts(undefined);
+    }
+  };
+
   const [form] = Form.useForm();
 
   return (
@@ -157,7 +185,7 @@ export default function ProductsPage() {
           handleOkUpdate={handleOkUpdate}
           handleCancelUpdate={handleCancelUpdate}
           dataAuthors={dataAuthors}
-          item={itemUpdate}
+          itemUpdate={itemUpdate}
         />
       )}
 
@@ -188,7 +216,12 @@ export default function ProductsPage() {
 
       {/* show all product */}
 
-      <Table dataSource={dataProducts?.data} columns={columns} />
+      <Table
+        dataSource={dataProducts?.data}
+        columns={columns}
+        pagination={pagination}
+        onChange={handleTableChange}
+      />
     </div>
   );
 }

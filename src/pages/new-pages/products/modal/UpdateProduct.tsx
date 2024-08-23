@@ -21,9 +21,10 @@ export default function UpdateProduct({
   handleCancelUpdate,
   dataAuthors,
   setOpenUpdateModal,
+  itemUpdate,
 }: any) {
   const [form] = Form.useForm();
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(itemUpdate.desciption);
   console.log({ description });
 
   const onFinish: FormProps<CreateProductRequest>['onFinish'] = async (
@@ -64,6 +65,7 @@ export default function UpdateProduct({
         onFinish={onFinish}
         onFinishFailed={onFinishFailed}
         autoComplete="off"
+        initialValues={itemUpdate}
         form={form}
       >
         <Form.Item<CreateProductRequest>
@@ -138,17 +140,7 @@ export default function UpdateProduct({
                   align="baseline"
                 >
                   <Form.Item {...restField} name={[name, 'first']}>
-                    <Upload listType="picture-card" maxCount={1}>
-                      <button
-                        style={{ border: 0, background: 'none' }}
-                        type="button"
-                      >
-                        <PlusOutlined />
-                      </button>
-                    </Upload>
-                  </Form.Item>
-                  <Form.Item {...restField} name={[name, 'second']}>
-                    <Upload listType="picture-card" maxCount={1}>
+                    <Upload listType="picture-card" maxCount={2}>
                       <button
                         style={{ border: 0, background: 'none' }}
                         type="button"

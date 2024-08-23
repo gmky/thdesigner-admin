@@ -42,40 +42,37 @@ export default function CreateProduct({
   ) => {
     const { banner, thumbnail, gallery, ...rest } = values;
 
-    const abc = gallery
-      .map((item: any) => {
-        const { first, second } = item || {};
-        let file: any[] = [];
+    const filterGallery = (itemFilter: any) => {
+      if (!itemFilter?.first) {
+        return false;
+      }
 
-        const hasOriginFileObj = (dataPosition: any) => {
-          if (dataPosition?.fileList?.length > 0) {
-            return true;
-          }
-          return false;
-        };
+      if (itemFilter?.first?.fileList?.length == 0) {
+        return false;
+      }
 
-        const getOriginFileObj = (dataPosition: any) => {
-          return dataPosition?.file?.originFileObj;
-        };
+      return true;
+    };
 
-        if (hasOriginFileObj(first)) {
-          file = [getOriginFileObj(first)];
-        }
+    const buildDataImageSetGallery = (item: any) => {
+      const { first } = item || {};
+      const { fileList } = first || {};
+      return fileList.map((data: any) => data.originFileObj);
+    };
 
-        if (hasOriginFileObj(second)) {
-          file = [...file, getOriginFileObj(second)];
-        }
-
-        return file;
-      })
-      .map((files: any) => {
-        return api.imageSet.postImageSet({
-          'images[]': files.map((file: any) => fileToBlob(file)),
-        });
+    const buildPromiseImageSet = (files: any) => {
+      return api.imageSet.postImageSet({
+        'images[]': files.map((file: any) => fileToBlob(file)),
       });
+    };
+
+    const galleryPromises = gallery
+      .filter(filterGallery)
+      .map(buildDataImageSetGallery)
+      .map(buildPromiseImageSet);
 
     try {
-      const imageSetObject = await Promise.all(abc);
+      const imageSetObject = await Promise.all(galleryPromises);
 
       const buildBodyCreate = () => {
         const image_set = imageSetObject.map((item) => item.id).flat();
@@ -200,17 +197,7 @@ export default function CreateProduct({
                   align="baseline"
                 >
                   <Form.Item {...restField} name={[name, 'first']}>
-                    <Upload listType="picture-card" maxCount={1}>
-                      <button
-                        style={{ border: 0, background: 'none' }}
-                        type="button"
-                      >
-                        <PlusOutlined />
-                      </button>
-                    </Upload>
-                  </Form.Item>
-                  <Form.Item {...restField} name={[name, 'second']}>
-                    <Upload listType="picture-card" maxCount={1}>
+                    <Upload listType="picture-card" maxCount={2}>
                       <button
                         style={{ border: 0, background: 'none' }}
                         type="button"
