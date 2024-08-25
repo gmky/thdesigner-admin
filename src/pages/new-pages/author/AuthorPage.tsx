@@ -229,6 +229,7 @@ export default function AuthorPage() {
         setAvatarUpdate(null);
         message.success('Cập nhật thành công');
         setTags([]);
+        formUpdate.resetFields();
       })
       .catch((error: any) => {
         message.error(error.message);

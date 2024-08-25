@@ -29,14 +29,23 @@ export default function UpdateProduct({
   reloadData,
 }: any) {
   const [form] = Form.useForm();
-  const [description, setDescription] = useState(itemUpdate.desciption);
+  const [description, setDescription] = useState(
+    decodeHTML(itemUpdate.description)
+  );
   const [imageSetDeleteId, setImageSetDeleteId] = useState<any[]>([]);
+  const [thumbnailUpdate, setThumbnailUpdate] = useState<any>(null);
+  const [bannerUpdate, setBannerUpdate] = useState<any>(null);
 
-  const onFinish: FormProps<CreateProductRequest>['onFinish'] = async (
-    values: any
-  ) => {
-    console.log({ values });
-    const { banner, thumbnail, gallery, ...rest } = values;
+  function decodeHTML(html: any) {
+    var txt = document.createElement('textarea');
+    txt.innerHTML = html;
+    return txt.value;
+  }
+
+  const buildImageSetData = async (gallery: any) => {
+    if (!gallery) {
+      return [];
+    }
 
     const filterGallery = (itemFilter: any) => {
       if (!itemFilter?.first) {
@@ -58,7 +67,7 @@ export default function UpdateProduct({
 
     const buildPromiseImageSet = (files: any, index: number) => {
       return api.imageSet.postImageSet({
-        display_order: index,
+        display_order: index + itemUpdate.image_set.length,
         'images[]': files.map((file: any) => fileToBlob(file)),
       });
     };
@@ -68,28 +77,52 @@ export default function UpdateProduct({
       .map(buildDataImageSetGallery)
       .map(buildPromiseImageSet);
 
+    const imageSetObject = await Promise.all(galleryPromises);
+
+    const image_set = imageSetObject.map((item) => item.id).flat();
+
+    return image_set;
+  };
+
+  const buildThumbnailData = (thumbnail: any) => {
+    if (thumbnail) {
+      return fileToBlob(thumbnail);
+    }
+
+    return null;
+  };
+
+  const buildBannerData = (banner: any) => {
+    if (banner) {
+      return fileToBlob(banner);
+    }
+
+    return null;
+  };
+
+  const onFinish: FormProps<CreateProductRequest>['onFinish'] = async (
+    values: any
+  ) => {
+    const { gallery, ...rest } = values;
+
     try {
-      const imageSetObject = await Promise.all(galleryPromises);
-
-      const buildBodyCreate = () => {
-        const image_set = imageSetObject.map((item) => item.id).flat();
-        console.log({ image_set });
-
+      const buildBodyUpdate = () => {
         return {
           ...rest,
-          thumbnail: fileToBlob(thumbnail[0]?.originFileObj),
-          banner: fileToBlob(banner[0]?.originFileObj),
+          thumbnail: buildThumbnailData(thumbnailUpdate),
+          banner: buildBannerData(bannerUpdate),
           description,
-          'image_set[]': image_set,
+          'image_set[]': buildImageSetData(gallery),
           published: 1,
         };
       };
-      console.log(buildBodyCreate());
-
-      await api.product.postProducts(buildBodyCreate());
-      message.success('Thêm mới sản phẩm thành công');
+      await api.product.postProducts1(itemUpdate?.id, buildBodyUpdate());
+      message.success('Cập nhật sản phẩm thành công');
       reloadData();
       setOpenUpdateModal(false);
+      imageSetDeleteId.forEach((id) => {
+        api.imageSet.deleteImageSet(id).then().catch();
+      });
     } catch (error: any) {
       message.error(error.message);
     }
@@ -110,6 +143,7 @@ export default function UpdateProduct({
 
   const showOldGallery = () => {
     return itemUpdate.image_set
+      .filter((imgFilter: any) => imgFilter?.images?.length > 0)
       .filter((imgFilter: any) => !imageSetDeleteId.includes(imgFilter?.id))
       .map((imgSet: any) => (
         <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
@@ -159,19 +193,11 @@ export default function UpdateProduct({
           <Input />
         </Form.Item>
 
-        <Form.Item<CreateProductRequest>
-          label="Link"
-          name="external_link"
-          // rules={[{ required: true, message: 'Please input your name!' }]}
-        >
+        <Form.Item<CreateProductRequest> label="Link" name="external_link">
           <Input />
         </Form.Item>
 
-        <Form.Item<CreateProductRequest>
-          label="Tác giả"
-          name="author_id"
-          // rules={[{ required: true, message: 'Vui lòng chọn tác giả!' }]}
-        >
+        <Form.Item<CreateProductRequest> label="Tác giả" name="author_id">
           <Select placeholder="Chọn tác giả">
             {dataAuthors?.data?.map((author: any) => (
               <Option value={author.id}>
@@ -182,8 +208,10 @@ export default function UpdateProduct({
         </Form.Item>
 
         <Form.Item label="Mô tả">
-          <MyCkEditor initialData={''} setData={setDescription} />
-          {/* {parse(desciption)} */}
+          <MyCkEditor
+            initialData={decodeHTML(itemUpdate?.description)}
+            setData={setDescription}
+          />
         </Form.Item>
 
         <Form.Item
@@ -193,14 +221,23 @@ export default function UpdateProduct({
           getValueFromEvent={normFile}
         >
           <Space>
-            {/* {!avatarUpdate && (
-              <Image src={itemUpdate.banner} width={101.17} />
-            )}
-            <Upload listType="picture-card" name="banner" maxCount={1}>
+            {!bannerUpdate && <Image src={itemUpdate.banner} width={101.17} />}
+            <Upload
+              listType="picture-card"
+              name="banner"
+              maxCount={1}
+              onRemove={() => {
+                setBannerUpdate(null);
+              }}
+              beforeUpload={(file) => {
+                setBannerUpdate(file);
+                return file;
+              }}
+            >
               <button style={{ border: 0, background: 'none' }} type="button">
                 <PlusOutlined />
               </button>
-            </Upload> */}
+            </Upload>
           </Space>
         </Form.Item>
 
@@ -210,11 +247,28 @@ export default function UpdateProduct({
           valuePropName="thumbnail"
           getValueFromEvent={normFile}
         >
-          <Upload listType="picture-card" name="thumbnail" maxCount={1}>
-            <button style={{ border: 0, background: 'none' }} type="button">
-              <PlusOutlined />
-            </button>
-          </Upload>
+          <Space>
+            {!thumbnailUpdate && (
+              <Image src={itemUpdate.thumbnail} width={101.17} />
+            )}
+
+            <Upload
+              listType="picture-card"
+              name="thumbnail"
+              maxCount={1}
+              onRemove={() => {
+                setThumbnailUpdate(null);
+              }}
+              beforeUpload={(file) => {
+                setThumbnailUpdate(file);
+                return file;
+              }}
+            >
+              <button style={{ border: 0, background: 'none' }} type="button">
+                <PlusOutlined />
+              </button>
+            </Upload>
+          </Space>
         </Form.Item>
 
         <div>Gallery</div>
