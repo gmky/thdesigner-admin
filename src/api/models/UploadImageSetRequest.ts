@@ -5,4 +5,5 @@
 export type UploadImageSetRequest = {
   images?: Array<Blob>;
   'images[]'?: Array<Blob>;
+  display_order?: Number;
 };

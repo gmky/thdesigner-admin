@@ -3,7 +3,9 @@ import {
   Button,
   Form,
   FormProps,
+  Image,
   Input,
+  message,
   Modal,
   Select,
   Space,
@@ -12,6 +14,8 @@ import {
 import { CreateProductRequest } from '../../../../api';
 import MyCkEditor from '../../../../components/editor/MyCkEditor';
 import { useState } from 'react';
+import { fileToBlob } from '../../../../utils/file';
+import { api } from '../../../../App';
 
 const { Option } = Select;
 
@@ -22,15 +26,73 @@ export default function UpdateProduct({
   dataAuthors,
   setOpenUpdateModal,
   itemUpdate,
+  reloadData,
 }: any) {
   const [form] = Form.useForm();
   const [description, setDescription] = useState(itemUpdate.desciption);
-  console.log({ description });
+  const [imageSetDeleteId, setImageSetDeleteId] = useState<any[]>([]);
 
   const onFinish: FormProps<CreateProductRequest>['onFinish'] = async (
     values: any
   ) => {
     console.log({ values });
+    const { banner, thumbnail, gallery, ...rest } = values;
+
+    const filterGallery = (itemFilter: any) => {
+      if (!itemFilter?.first) {
+        return false;
+      }
+
+      if (itemFilter?.first?.fileList?.length == 0) {
+        return false;
+      }
+
+      return true;
+    };
+
+    const buildDataImageSetGallery = (item: any) => {
+      const { first } = item || {};
+      const { fileList } = first || {};
+      return fileList.map((data: any) => data.originFileObj);
+    };
+
+    const buildPromiseImageSet = (files: any, index: number) => {
+      return api.imageSet.postImageSet({
+        display_order: index,
+        'images[]': files.map((file: any) => fileToBlob(file)),
+      });
+    };
+
+    const galleryPromises = gallery
+      .filter(filterGallery)
+      .map(buildDataImageSetGallery)
+      .map(buildPromiseImageSet);
+
+    try {
+      const imageSetObject = await Promise.all(galleryPromises);
+
+      const buildBodyCreate = () => {
+        const image_set = imageSetObject.map((item) => item.id).flat();
+        console.log({ image_set });
+
+        return {
+          ...rest,
+          thumbnail: fileToBlob(thumbnail[0]?.originFileObj),
+          banner: fileToBlob(banner[0]?.originFileObj),
+          description,
+          'image_set[]': image_set,
+          published: 1,
+        };
+      };
+      console.log(buildBodyCreate());
+
+      await api.product.postProducts(buildBodyCreate());
+      message.success('Thêm mới sản phẩm thành công');
+      reloadData();
+      setOpenUpdateModal(false);
+    } catch (error: any) {
+      message.error(error.message);
+    }
   };
 
   const onFinishFailed: FormProps<CreateProductRequest>['onFinishFailed'] = (
@@ -44,6 +106,27 @@ export default function UpdateProduct({
       return e;
     }
     return e?.fileList;
+  };
+
+  const showOldGallery = () => {
+    return itemUpdate.image_set
+      .filter((imgFilter: any) => !imageSetDeleteId.includes(imgFilter?.id))
+      .map((imgSet: any) => (
+        <Space style={{ display: 'flex', marginBottom: 8 }} align="baseline">
+          {imgSet?.images.map((img: any) => (
+            <Image src={img.path} width={110} />
+          ))}
+          <Button
+            danger
+            shape="circle"
+            type="text"
+            icon={<MinusCircleOutlined />}
+            onClick={() => {
+              setImageSetDeleteId([...imageSetDeleteId, imgSet?.id]);
+            }}
+          />
+        </Space>
+      ));
   };
 
   return (
@@ -109,11 +192,16 @@ export default function UpdateProduct({
           valuePropName="banner"
           getValueFromEvent={normFile}
         >
-          <Upload listType="picture-card" name="banner" maxCount={1}>
-            <button style={{ border: 0, background: 'none' }} type="button">
-              <PlusOutlined />
-            </button>
-          </Upload>
+          <Space>
+            {/* {!avatarUpdate && (
+              <Image src={itemUpdate.banner} width={101.17} />
+            )}
+            <Upload listType="picture-card" name="banner" maxCount={1}>
+              <button style={{ border: 0, background: 'none' }} type="button">
+                <PlusOutlined />
+              </button>
+            </Upload> */}
+          </Space>
         </Form.Item>
 
         <Form.Item
@@ -130,6 +218,9 @@ export default function UpdateProduct({
         </Form.Item>
 
         <div>Gallery</div>
+
+        {showOldGallery()}
+
         <Form.List name="gallery">
           {(fields, { add, remove }) => (
             <>
@@ -137,7 +228,7 @@ export default function UpdateProduct({
                 <Space
                   key={key}
                   style={{ display: 'flex', marginBottom: 8 }}
-                  align="baseline"
+                  align="center"
                 >
                   <Form.Item {...restField} name={[name, 'first']}>
                     <Upload listType="picture-card" maxCount={2}>
@@ -149,7 +240,15 @@ export default function UpdateProduct({
                       </button>
                     </Upload>
                   </Form.Item>
-                  <MinusCircleOutlined onClick={() => remove(name)} />
+                  <Button
+                    danger
+                    shape="circle"
+                    type="text"
+                    icon={<MinusCircleOutlined />}
+                    onClick={() => {
+                      remove(name);
+                    }}
+                  />
                 </Space>
               ))}
               <Form.Item>

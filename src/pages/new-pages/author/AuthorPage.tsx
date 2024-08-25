@@ -213,13 +213,16 @@ export default function AuthorPage() {
   ) => {
     const avatar = avatarUpdate ? fileToBlob(avatarUpdate) : null;
 
+    const body = {
+      ...itemUpdate,
+      ...values,
+      tags,
+      'tags[]': tags,
+      avatar,
+    };
+
     api.author
-      .postAuthors1(itemUpdate.id, {
-        ...itemUpdate,
-        ...values,
-        'tags[]': tags,
-        avatar,
-      })
+      .postAuthors1(itemUpdate.id, body)
       .then(() => {
         setReFetchAuthors(reFetchAuthors + 1);
         setOpenUpdateModal(false);
@@ -400,14 +403,19 @@ export default function AuthorPage() {
               )}
 
               {tags.map((tag) => (
-                <Tag closeIcon={<CloseCircleOutlined />} onClose={console.log}>
+                <Tag
+                  closeIcon={<CloseCircleOutlined />}
+                  onClose={() => {
+                    setTags(tags.filter((t) => t != tag));
+                  }}
+                >
                   {tag}
                 </Tag>
               ))}
             </Form.Item>
 
             <Form.Item<CreateAuthorRequest> label="Avatar" name="avatar">
-              <Space style={{ gap: 1 }}>
+              <Space style={{ gap: 2, alignItems: 'flex-start' }}>
                 {!avatarUpdate && (
                   <Image src={itemUpdate.avatar} width={101.17} />
                 )}

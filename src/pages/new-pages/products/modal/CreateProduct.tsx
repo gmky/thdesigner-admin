@@ -21,7 +21,7 @@ const { Option } = Select;
 export default function CreateProduct({
   openCreateModal,
   setOpenCreateModal,
-  geAllProducts,
+  reloadData,
   dataAuthors,
   handleOkCreate,
   handleCancelCreate,
@@ -60,8 +60,9 @@ export default function CreateProduct({
       return fileList.map((data: any) => data.originFileObj);
     };
 
-    const buildPromiseImageSet = (files: any) => {
+    const buildPromiseImageSet = (files: any, index: number) => {
       return api.imageSet.postImageSet({
+        display_order: index,
         'images[]': files.map((file: any) => fileToBlob(file)),
       });
     };
@@ -91,7 +92,7 @@ export default function CreateProduct({
 
       await api.product.postProducts(buildBodyCreate());
       message.success('Thêm mới sản phẩm thành công');
-      geAllProducts();
+      reloadData();
       setOpenCreateModal(false);
     } catch (error: any) {
       message.error(error.message);
@@ -194,7 +195,7 @@ export default function CreateProduct({
                 <Space
                   key={key}
                   style={{ display: 'flex', marginBottom: 8 }}
-                  align="baseline"
+                  align="center"
                 >
                   <Form.Item {...restField} name={[name, 'first']}>
                     <Upload listType="picture-card" maxCount={2}>
@@ -206,7 +207,13 @@ export default function CreateProduct({
                       </button>
                     </Upload>
                   </Form.Item>
-                  <MinusCircleOutlined onClick={() => remove(name)} />
+                  <Button
+                    danger
+                    shape="circle"
+                    type="text"
+                    icon={<MinusCircleOutlined />}
+                    onClick={() => remove(name)}
+                  />
                 </Space>
               ))}
               <Form.Item>

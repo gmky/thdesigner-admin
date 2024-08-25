@@ -7,4 +7,5 @@ export type ImageSetResponse = {
   id?: number;
   images?: Array<ImageDto>;
   'images[]'?: Array<ImageDto>;
+  display_order?: number;
 };

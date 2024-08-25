@@ -160,6 +160,10 @@ export default function ProductsPage() {
     }
   };
 
+  const reloadData = () => {
+    setReFetchProducts(reFetchProducts + 1);
+  };
+
   const [form] = Form.useForm();
 
   return (
@@ -170,7 +174,7 @@ export default function ProductsPage() {
         <CreateProduct
           openCreateModal={openCreateModal}
           setOpenCreateModal={setOpenCreateModal}
-          geAllProducts={geAllProducts}
+          reloadData={reloadData}
           dataAuthors={dataAuthors}
           handleOkCreate={handleOkCreate}
           handleCancelCreate={handleCancelCreate}
@@ -186,6 +190,7 @@ export default function ProductsPage() {
           handleCancelUpdate={handleCancelUpdate}
           dataAuthors={dataAuthors}
           itemUpdate={itemUpdate}
+          reloadData={reloadData}
         />
       )}
 
