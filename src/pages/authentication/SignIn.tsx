@@ -14,6 +14,7 @@ import { useMediaQuery } from 'react-responsive';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { api } from '../../App';
+import { ERROR_COMMON } from '../../constants/msg.constant';
 
 const { Title } = Typography;
 
@@ -46,7 +47,7 @@ export const SignInPage = () => {
         navigate('/products');
       })
       .catch((error: any) => {
-        message.error(error.message);
+        message.error(error?.body?.message || ERROR_COMMON);
         setLoading(false);
         // navigate('/../../products');
       });

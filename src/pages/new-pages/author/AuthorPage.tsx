@@ -24,8 +24,10 @@ import {
 } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { AuthorDto, CreateAuthorRequest } from '../../../api';
-import { fileToBlob } from '../../../utils/file';
+import { fileToBlob } from '../../../utils/file.util';
 import { api } from '../../../App';
+import { ERROR_COMMON } from '../../../constants/msg.constant';
+import { checkAuthError } from '../../../utils/axios.util';
 
 export default function AuthorPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -91,7 +93,8 @@ export default function AuthorPage() {
         setOpenDeleteModal(false);
       })
       .catch((error) => {
-        message.error(error.message);
+        checkAuthError(error);
+        message.error(error?.body?.message || ERROR_COMMON);
       });
   }
 
@@ -204,7 +207,8 @@ export default function AuthorPage() {
         message.success('Thêm mới thành công');
       })
       .catch((error: any) => {
-        message.error(error.message);
+        checkAuthError(error);
+        message.error(error?.body?.message || ERROR_COMMON);
       });
   };
 
@@ -232,7 +236,8 @@ export default function AuthorPage() {
         formUpdate.resetFields();
       })
       .catch((error: any) => {
-        message.error(error.message);
+        checkAuthError(error);
+        message.error(error?.body?.message || ERROR_COMMON);
       });
   };
 

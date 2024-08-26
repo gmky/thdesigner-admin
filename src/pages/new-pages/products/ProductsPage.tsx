@@ -17,6 +17,8 @@ import { AuthorPageResponse, ProductPageResponse } from '../../../api';
 import { api } from '../../../App';
 import CreateProduct from './modal/CreateProduct';
 import UpdateProduct from './modal/UpdateProduct';
+import { ERROR_COMMON } from '../../../constants/msg.constant';
+import { checkAuthError } from '../../../utils/axios.util';
 
 export default function ProductsPage() {
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -83,7 +85,8 @@ export default function ProductsPage() {
         geAllProducts();
       })
       .catch((error) => {
-        message.error(error.message);
+        checkAuthError(error);
+        message.error(error?.body?.message || ERROR_COMMON);
       });
   }
 
@@ -126,7 +129,7 @@ export default function ProductsPage() {
                     setOpenUpdateModal(true);
                   })
                   .catch((error) => {
-                    message.error(error.message);
+                    message.error(error?.body?.message || ERROR_COMMON);
                   });
               }}
             />

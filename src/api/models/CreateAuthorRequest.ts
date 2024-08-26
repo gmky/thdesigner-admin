@@ -7,6 +7,6 @@ export type CreateAuthorRequest = {
   email: string;
   avatar?: Blob | null;
   tags?: string[];
+  job_title?: string | null;
   'tags[]'?: string[];
-  job_title?: string;
 };

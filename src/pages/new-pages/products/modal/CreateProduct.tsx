@@ -14,7 +14,9 @@ import { CreateProductRequest } from '../../../../api';
 import MyCkEditor from '../../../../components/editor/MyCkEditor';
 import { useState } from 'react';
 import { api } from '../../../../App';
-import { fileToBlob } from '../../../../utils/file';
+import { fileToBlob } from '../../../../utils/file.util';
+import { ERROR_COMMON } from '../../../../constants/msg.constant';
+import { checkAuthError } from '../../../../utils/axios.util';
 
 const { Option } = Select;
 
@@ -95,7 +97,8 @@ export default function CreateProduct({
       reloadData();
       setOpenCreateModal(false);
     } catch (error: any) {
-      message.error(error.message);
+      checkAuthError(error);
+      message.error(error?.body?.message || ERROR_COMMON);
     }
   };
 
