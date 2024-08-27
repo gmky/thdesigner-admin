@@ -114,7 +114,7 @@ export default function UpdateProduct({
           thumbnail: buildThumbnailData(thumbnailUpdate),
           banner: buildBannerData(bannerUpdate),
           description,
-          'image_set[]': buildImageSetData(gallery),
+          'image_set[]': await buildImageSetData(gallery),
           published: 1,
         };
       };
