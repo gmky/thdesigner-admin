@@ -170,6 +170,7 @@ export default function AuthorPage() {
               onClick={() => {
                 setItemUpdate(item);
                 setTags(item.tags || []);
+                formUpdate.setFieldsValue(item);
                 setTimeout(() => {
                   setOpenUpdateModal(true);
                 }, 1);
@@ -364,7 +365,7 @@ export default function AuthorPage() {
             onFinishFailed={onFinishFailed}
             autoComplete="off"
             layout="vertical"
-            initialValues={itemUpdate}
+            // initialValues={itemUpdate}
             form={formUpdate}
           >
             <Form.Item<CreateAuthorRequest>
