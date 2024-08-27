@@ -269,7 +269,7 @@ export default function AuthorPage() {
         <Modal
           open={openCreateModal}
           title="Thêm mới"
-          // onOk={handleOkCreate}
+          onOk={handleOkCreate}
           onCancel={handleCancelCreate}
           okText="Đồng ý"
           cancelText="Huỷ"
@@ -348,11 +348,11 @@ export default function AuthorPage() {
 
       {/* modal update */}
 
-      {openUpdateModal && (
+      {openUpdateModal && itemUpdate && (
         <Modal
           open={openUpdateModal}
           title="Cập nhật"
-          // onOk={handleOkUpdate}
+          onOk={handleOkUpdate}
           onCancel={handleCancelUpdate}
           okText="Đồng ý"
           cancelText="Huỷ"
