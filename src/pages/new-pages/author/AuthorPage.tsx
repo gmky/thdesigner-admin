@@ -80,6 +80,7 @@ export default function AuthorPage() {
 
   function handleCancelUpdate(): void {
     formUpdate.resetFields();
+    setItemUpdate(null);
     setAvatarUpdate(null);
     setOpenUpdateModal(false);
     setTags([]);
@@ -171,7 +172,7 @@ export default function AuthorPage() {
                 setTags(item.tags || []);
                 setTimeout(() => {
                   setOpenUpdateModal(true);
-                });
+                }, 1);
               }}
             />
           </Tooltip>
@@ -231,9 +232,11 @@ export default function AuthorPage() {
         setReFetchAuthors(reFetchAuthors + 1);
         setOpenUpdateModal(false);
         setAvatarUpdate(null);
-        message.success('Cập nhật thành công');
+        setItemUpdate(null);
         setTags([]);
+        
         formUpdate.resetFields();
+        message.success('Cập nhật thành công');
       })
       .catch((error: any) => {
         checkAuthError(error);
@@ -248,8 +251,6 @@ export default function AuthorPage() {
   };
 
   const handleTableChange: TableProps<any>['onChange'] = (paginationTable) => {
-    console.log({ paginationTable });
-
     setPagination(paginationTable);
 
     setReFetchAuthors(reFetchAuthors + 1);
@@ -268,7 +269,7 @@ export default function AuthorPage() {
         <Modal
           open={openCreateModal}
           title="Thêm mới"
-          onOk={handleOkCreate}
+          // onOk={handleOkCreate}
           onCancel={handleCancelCreate}
           okText="Đồng ý"
           cancelText="Huỷ"
@@ -351,7 +352,7 @@ export default function AuthorPage() {
         <Modal
           open={openUpdateModal}
           title="Cập nhật"
-          onOk={handleOkUpdate}
+          // onOk={handleOkUpdate}
           onCancel={handleCancelUpdate}
           okText="Đồng ý"
           cancelText="Huỷ"
