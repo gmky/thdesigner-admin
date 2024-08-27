@@ -108,7 +108,8 @@ export default function UpdateProduct({
     const { gallery, ...rest } = values;
 
     try {
-      const buildBodyUpdate = () => {
+      
+      const buildBodyUpdate = async () => {
         return {
           ...rest,
           thumbnail: buildThumbnailData(thumbnailUpdate),
@@ -118,7 +119,8 @@ export default function UpdateProduct({
           published: 1,
         };
       };
-      await api.product.postProducts1(itemUpdate?.id, buildBodyUpdate());
+
+      await api.product.postProducts1(itemUpdate?.id, await buildBodyUpdate());
       message.success('Cập nhật sản phẩm thành công');
       reloadData();
       setOpenUpdateModal(false);
