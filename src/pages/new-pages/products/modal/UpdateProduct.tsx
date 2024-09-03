@@ -37,6 +37,7 @@ export default function UpdateProduct({
   const [imageSetDeleteId, setImageSetDeleteId] = useState<any[]>([]);
   const [thumbnailUpdate, setThumbnailUpdate] = useState<any>(null);
   const [bannerUpdate, setBannerUpdate] = useState<any>(null);
+  const [loadingAgreeButton, setLoadingAgreeButton] = useState(false);
 
   function decodeHTML(html: any) {
     var txt = document.createElement('textarea');
@@ -108,7 +109,7 @@ export default function UpdateProduct({
     const { gallery, ...rest } = values;
 
     try {
-      
+      setLoadingAgreeButton(true);
       const buildBodyUpdate = async () => {
         return {
           ...rest,
@@ -123,11 +124,13 @@ export default function UpdateProduct({
       await api.product.postProducts1(itemUpdate?.id, await buildBodyUpdate());
       message.success('Cập nhật sản phẩm thành công');
       reloadData();
+      setLoadingAgreeButton(false);
       setOpenUpdateModal(false);
       imageSetDeleteId.forEach((id) => {
         api.imageSet.deleteImageSet(id).then().catch();
       });
     } catch (error: any) {
+      setLoadingAgreeButton(false);
       checkAuthError(error);
       message.error(error?.body?.message || ERROR_COMMON);
     }
@@ -336,7 +339,11 @@ export default function UpdateProduct({
             >
               Huỷ
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loadingAgreeButton}
+            >
               Đồng ý
             </Button>
           </Space>

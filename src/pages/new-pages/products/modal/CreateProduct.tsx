@@ -29,6 +29,7 @@ export default function CreateProduct({
   handleCancelCreate,
 }: any) {
   const [description, setDescription] = useState('');
+  const [loadingAgreeButton, setLoadingAgreeButton] = useState(false);
 
   const [form] = Form.useForm();
 
@@ -75,6 +76,7 @@ export default function CreateProduct({
       .map(buildPromiseImageSet);
 
     try {
+      setLoadingAgreeButton(true);
       const imageSetObject = await Promise.all(galleryPromises);
 
       const buildBodyCreate = () => {
@@ -95,9 +97,11 @@ export default function CreateProduct({
       await api.product.postProducts(buildBodyCreate());
       message.success('Thêm mới sản phẩm thành công');
       reloadData();
+      setLoadingAgreeButton(false);
       setOpenCreateModal(false);
     } catch (error: any) {
       checkAuthError(error);
+      setLoadingAgreeButton(false);
       message.error(error?.body?.message || ERROR_COMMON);
     }
   };
@@ -245,7 +249,11 @@ export default function CreateProduct({
             >
               Huỷ
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loadingAgreeButton}
+            >
               Đồng ý
             </Button>
           </Space>
