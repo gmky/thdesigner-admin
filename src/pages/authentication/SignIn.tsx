@@ -92,8 +92,8 @@ export const SignInPage = () => {
             labelCol={{ span: 24 }}
             wrapperCol={{ span: 24 }}
             initialValues={{
-              email: 'admin@gmky.dev',
-              password: 'b15dcpt082',
+              email: '',
+              password: '',
               remember: true,
             }}
             onFinish={onFinish}
